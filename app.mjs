@@ -4,7 +4,8 @@ const ids=['query','region','channel','period','free','easy','sort','benefitKind
 const categories=['','편의점','배달·외식','장보기','쇼핑·지역화폐','여행·숙박','멤버십','문화·여가','전국 축제 일정'];
 const labels={active:'기간상 이용 가능',future:'예정',ended:'종료',check:'원문 확인'};
 const fmt=new Intl.NumberFormat('ko-KR');
-let category='',data=null;
+const params=new URLSearchParams(location.search);
+let strictRegion=params.get('strict_region')==='1',category='',data=null;
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;}
 function safeLink(raw){
   try {const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;} catch{return null;}
@@ -39,7 +40,7 @@ function render(){
   for(const b of $('cats').children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
   if(!data)return;
   const day=kstDay(), deals=data.deals;
-  const f={category,kind:$('benefitKind').value,q:$('query').value,region:$('region').value,channel:$('channel').value,period:$('period').value,sort:$('sort').value,free:$('free').checked,easy:$('easy').checked};
+  const f={category,strictRegion,kind:$('benefitKind').value,q:$('query').value,region:$('region').value,channel:$('channel').value,period:$('period').value,sort:$('sort').value,free:$('free').checked,easy:$('easy').checked};
   for(const [id,query] of [['activeN',{period:'active'}],['soonN',{period:'soon'}],['freeN',{free:true}]]){
     $(id).textContent=fmt.format(selectDeals(deals,query,day).length);
   }
@@ -56,14 +57,14 @@ function render(){
   $('cards').replaceChildren(...(list.length?list.map(d=>card(d,day)):[node('p','empty','조건에 맞는 혜택이 없어요. 지역이나 기간을 넓혀 보세요.')]));
 }
 for(const id of ids)$(id).addEventListener(id==='query'?'input':'change',render);
-$('reset').addEventListener('click',()=>{category='';for(const id of ids){const x=$(id);if(x.type==='checkbox')x.checked=false;else x.value=id==='sort'?'practical':'';}render();});
+$('reset').addEventListener('click',()=>{category='';strictRegion=false;for(const id of ids){const x=$(id);if(x.type==='checkbox')x.checked=false;else x.value=id==='sort'?'practical':'';}render();});
 const timeKst=x=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(x));
 function checkText(s){
   if(!s?.fetched_at)return '공개 데이터 수집 확인 중';
   const dt=new Date(s.fetched_at);
   const t=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(dt);
-  if(s.status!=='ok'||Date.now()-dt.getTime()>86400000)return '서울 공개 API 스냅샷 '+t+' KST · 최신 정보는 공식 출처 확인';
-  return '서울 공개 API 스냅샷 '+t+' KST · 자동 갱신 아님';
+  if(s.status!=='ok'||Date.now()-dt.getTime()>86400000)return '서울 공개 샘플 마지막 반영 '+t+' KST · 최신 조건은 공식 출처 확인';
+  return '서울 공개 샘플 반영 '+t+' KST · 최대 5행 조회';
 }
 async function load(){
   try{const r=await fetch('./deals.json',{cache:'no-store'});if(!r.ok)throw Error();const latest=await r.json();if(!Array.isArray(latest.deals))throw Error();
@@ -71,4 +72,9 @@ async function load(){
     $('fresh').textContent=checkText(data.source);if(changed)render();
   }catch{$('fresh').textContent='데이터 갱신 실패'+(data?' · 마지막 목록 표시':' · 새로고침 후 다시 확인해 주세요');}
 }
+const regionParam=params.get('region');
+if([...$('region').options].some(o=>o.value===regionParam))$('region').value=regionParam;
+$('free').checked=params.get('free')==='1';
+category=categories.includes(params.get('category'))?params.get('category'):'';
+$('region').addEventListener('change',()=>{if(strictRegion){strictRegion=false;render();}});
 render();load();

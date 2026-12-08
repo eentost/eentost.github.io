@@ -20,7 +20,7 @@ export function selectDeals(deals,f,day){
     if(f.period==='active'&&s!=='active')return false;
     if(f.period==='future'&&s!=='future')return false;
     if(f.period==='soon'&&(s!=='active'||!d.end||daysBetween(day,d.end)>7))return false;
-    if(f.region&&d.region!==f.region&&d.region!=='전국')return false;
+    if(f.region&&d.region!==f.region&&(f.strictRegion||d.region!=='전국'))return false;
     if(f.category&&d.category!==f.category)return false;
     if(f.channel&&d.channel!==f.channel&&d.channel!=='온·오프라인')return false;
     if(f.free&&d.kind!=='free')return false;
