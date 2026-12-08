@@ -34,3 +34,44 @@
 .head-links{display:flex;gap:.25rem .72rem;flex-wrap:wrap;justify-content:flex-end}
 .weekend-callout{display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;flex-wrap:wrap;border:1px solid #c1d6ee;border-radius:16px;background:#edf5ff;padding:1rem 1.35rem;margin:1rem 0}
 .weekend-callout h2{font-size:clamp(1.16rem,2vw,1.5rem);margin:.25rem 0}.weekend-callout p{margin:.15rem 0}.weekend-callout a{background:#194a92;color:white;font-weight:750;border-radius:.6rem;padding:.65rem .9rem;text-decoration:none}
+
+/* Align like fields within each visual row, with a natural compact single column. */
+#perks .perk-card,#trend .price-card,#cards .card{word-break:keep-all;overflow-wrap:anywhere}
+#perks .perk-card,#trend .price-card{display:flex;flex-direction:column;gap:.42rem}
+#perks .perk-card>* ,#trend .price-card>*{margin:0}
+#perks .perk-heading h3,#trend .price-header h3{margin:.3rem 0}
+#perks .perk-heading .extra-tag{margin:0}
+#perks .perk-note{margin-top:auto;padding-top:.28rem}
+#perks .perk-link,#trend .shop-alt{display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%}
+#perks .perk-link{border-top:1px solid #dbe4f1;width:100%;padding-top:.15rem}
+#trend .price-header p{margin:.17rem 0}
+#trend .price-chart .bar-row{grid-template-columns:minmax(5.25rem,auto) minmax(1.4rem,1fr) minmax(4.1rem,auto);font-variant-numeric:tabular-nums}
+#trend .price-chart meter{min-width:0}
+#trend .price-chart strong{white-space:nowrap}
+#trend .shop-actions{border-top:1px solid #dbe4f1;margin:0;padding:.58rem 0 0}
+#trend .shop-actions p{margin:0 0 .22rem}
+#trend .shop-buy{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;padding:.36rem .5rem;border-radius:.55rem;background:#1a478e;color:#fff;text-align:center;text-decoration:none;margin-top:auto}
+#trend .shop-alt{font-size:.9rem}
+#cards .deal-content{min-width:0}
+#cards .deal-date{margin:.1rem 0 0}
+#cards .sourceLink{display:flex;align-items:center;min-height:36px;padding:.18rem 0}
+#cards .deal-secondary{display:flex;align-items:center;min-height:32px;margin:0}
+#sources .sourceTile{display:flex;flex-direction:column;align-items:flex-start}
+#sources .sourceTile a{display:flex;align-items:center;min-height:36px;margin-top:auto}
+@media (min-width:590px){
+ @supports (grid-template-rows:subgrid){
+  #perkCards,#prices,#cards{row-gap:.65rem}
+  #perks .perk-card,#trend .price-card,#cards .card{display:grid;grid-template-rows:subgrid;align-items:start;gap:inherit}
+  #perks .perk-card,#trend .price-card{grid-row:span 5}
+  #perks .perk-card .perk-heading,#trend .price-header{grid-row:1}
+  #perks .perk-benefit,#trend .price-chart{grid-row:2}
+  #perks .perk-body,#trend .shop-actions{grid-row:3}
+  #perks .perk-note,#trend .shop-buy{grid-row:4;margin:0}
+  #perks .perk-link,#trend .shop-alt{grid-row:5}
+  #cards .card{grid-row:span 4}
+  #cards .deal-content{grid-row:1}
+  #cards .sourceLink{grid-row:2;margin:0}
+  #cards .deal-secondary{grid-row:3}
+  #cards .deal-date{grid-row:4;margin:0}
+ }
+}

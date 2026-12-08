@@ -13,13 +13,15 @@ function renderPrices(){
   if($('trendDate').textContent==='')$('trendDate').textContent=`${baseline.checked} 확인 · ${baseline.current} vs ${baseline.previous} 평균`;
   const sorted=monthly.map(([name,unit,before,now,id])=>({name,unit,before,now,id,...trend(before,now)})).filter(x=>mode==='all'||(mode==='lower'?x.delta<0:x.delta>0)).sort((a,b)=>a.rate-b.rate);
   for(const x of sorted){
-    const item=node('article',null,'extra-card');
+    const item=node('article',null,'extra-card price-card');
+    const header=node('header',null,'price-header');const chart=node('div',null,'price-chart');
     const cap=node('p',null,'extra-cap');cap.append(node('span',x.unit),node('strong',pct(x.rate),x.delta<0?'cheaper':'dearer'));
-    item.append(cap,node('h3',x.name),node('p',`${won(Math.abs(x.delta))} ${x.delta<0?'하락':'상승'}`,'extra-delta'));
+    header.append(cap,node('h3',x.name),node('p',`${won(Math.abs(x.delta))} ${x.delta<0?'하락':'상승'}`,'extra-delta'));
     for(const [label,value] of [['11월 평균',x.before],['12월 집계분',x.now]]){
       const row=node('div',null,'bar-row');
-      const bar=node('meter');bar.min=0;bar.max=Math.max(x.before,x.now);bar.value=value;bar.setAttribute('aria-label',label+' '+won(value));row.append(node('span',label),bar,node('strong',won(value)));item.append(row);
+      const bar=node('meter');bar.min=0;bar.max=Math.max(x.before,x.now);bar.value=value;bar.setAttribute('aria-label',label+' '+won(value));row.append(node('span',label),bar,node('strong',won(value)));chart.append(row);
     }
+    item.append(header,chart);
     const shop=shopLink(x.id,{siteOrigin:location.origin});
     if(shop){
       const actions=node('div',null,'shop-actions');
@@ -29,12 +31,11 @@ function renderPrices(){
       const buy=link(shop.merchant+(shop.affiliate?' 제휴 구매':shop.direct?' 상품 정보 보기':'에서 상품 찾기'),shop.href);buy.className='shop-buy';
       buy.setAttribute('aria-label',shop.title+' '+buy.textContent);
       if(shop.affiliate)buy.rel='sponsored noopener noreferrer';
-      const links=node('div',null,'shop-links');links.append(buy);
+      item.append(actions,buy);
       if(shop.fallback){
         const fallback=link('다른 상품 찾기',shop.fallback);
-        fallback.setAttribute('aria-label',x.name+' 이마트몰 다른 상품 찾기');links.append(fallback);
+        fallback.setAttribute('aria-label',x.name+' 이마트몰 다른 상품 찾기');fallback.className='shop-alt';item.append(fallback);
       }
-      actions.append(links);item.append(actions);
     }
     list.append(item);
   }
@@ -53,9 +54,11 @@ function renderOffers(){
  const day=kstDay();
  for(const [type,title,benefit,conditions,clock,src,end] of offers){
   if(mode!=='all'&&mode!==type)continue;
-  const card=node('article',null,'extra-card');
+  const card=node('article',null,'extra-card perk-card');
   const state=end&&day>end?'행사 종료':src==='hana'&&day>'2026-12-13'?'출석 종료':type==='mission'?'출석·미션':'카드 제휴';
-  card.append(node('p',state,'extra-tag'),node('h3',title),node('p',benefit,'extra-delta'),node('p',conditions),node('p',clock,'extra-note'),link('공식 조건 확인',sourceUrls[src]));
+  const heading=node('header',null,'perk-heading');heading.append(node('p',state,'extra-tag'),node('h3',title));
+  const official=link('공식 조건 확인',sourceUrls[src]);official.className='perk-link';
+  card.append(heading,node('p',benefit,'extra-delta perk-benefit'),node('p',conditions,'perk-body'),node('p',clock,'extra-note perk-note'),official);
   list.append(card);
  }
  $('missionTool').hidden=mode==='card';

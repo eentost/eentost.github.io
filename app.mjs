@@ -12,24 +12,25 @@ function safeLink(raw){
 }
 function card(d,day){
   const a=node('article','card');a.dataset.kind=d.kind;
-  const m=node('div','meta');m.append(node('span','',d.category),node('span','badge',labels[state(d,day)]));a.append(m);
-  a.append(node('h3','',d.title),node('p','benefit',d.benefit),node('p','minor',[d.region,d.channel,d.place].filter(Boolean).join(' · ')));
-  a.append(node('p','minor',d.evergreen?'상시 안내 · 방문 전 운영 확인':d.start&&d.end?d.start+' ~ '+d.end:d.end?'안내상 사용 기한 '+d.end:'공식 일정 확인'));
-  if(Number.isInteger(d.min_spend))a.append(node('p','minor','공식 최소 구매 조건 '+fmt.format(d.min_spend)+'원'));
-  if(d.conditions?.length){const t=node('ul','tags');for(const x of d.conditions)t.append(node('li','',x));a.append(t);}
-  a.append(node('p','steps',d.steps));
-  if(d.note)a.append(node('p','minor',d.note));
+  const content=node('div','deal-content');a.append(content);
+  const m=node('div','meta');m.append(node('span','',d.category),node('span','badge',labels[state(d,day)]));content.append(m);
+  content.append(node('h3','',d.title),node('p','benefit',d.benefit),node('p','minor',[d.region,d.channel,d.place].filter(Boolean).join(' · ')));
+  content.append(node('p','minor',d.evergreen?'상시 안내 · 방문 전 운영 확인':d.start&&d.end?d.start+' ~ '+d.end:d.end?'안내상 사용 기한 '+d.end:'공식 일정 확인'));
+  if(Number.isInteger(d.min_spend))content.append(node('p','minor','공식 최소 구매 조건 '+fmt.format(d.min_spend)+'원'));
+  if(d.conditions?.length){const t=node('ul','tags');for(const x of d.conditions)t.append(node('li','',x));content.append(t);}
+  content.append(node('p','steps',d.steps));
+  if(d.note)content.append(node('p','minor',d.note));
   if(d.kind==='refund'&&Number.isFinite(d.cap)){
     const detail=node('details');const calc=node('div','calc');
     const label=node('label','','예상 결제금액 (원)');
     const input=node('input');input.type='number';input.min='0';input.max='1000000000';input.inputMode='numeric';input.placeholder='예: 50000';label.append(input);
     const output=node('output','','금액을 입력해 주세요.');
     input.addEventListener('input',()=>{const x=input.value===''?null:refund(input.valueAsNumber,d.percent,d.cap);output.textContent=x===null?'유효한 정수 금액을 입력해 주세요.':'예상 환급 '+fmt.format(x)+'원 · 조건 충족 시';});
-    calc.append(label,output);detail.append(node('summary','','환급액 계산하기'),calc);a.append(detail);
+    calc.append(label,output);detail.append(node('summary','','환급액 계산하기'),calc);content.append(detail);
   }
   const url=safeLink(d.url);if(url){const link=node('a','sourceLink','공식 조건 확인');link.href=url;link.target='_blank';link.rel='noopener noreferrer';a.append(link);}
-  const merchant=safeLink(d.merchant_url);if(merchant){const link=node('a','sourceInfo','참여 매장 목록');link.href=merchant;link.target='_blank';link.rel='noopener noreferrer';a.append(link);}
-  a.append(node('p','sourceInfo',d.source+' · '+(d.fetched_at?'수집 '+kstDay(new Date(d.fetched_at)):'편집 확인 '+d.reviewed)));
+  const merchant=safeLink(d.merchant_url);if(merchant){const link=node('a','sourceInfo deal-secondary','참여 매장 목록');link.href=merchant;link.target='_blank';link.rel='noopener noreferrer';a.append(link);}
+  a.append(node('p','sourceInfo deal-date',d.source+' · '+(d.fetched_at?'수집 '+kstDay(new Date(d.fetched_at)):'편집 확인 '+d.reviewed)));
   return a;
 }
 for(const c of categories){
