@@ -1,0 +1,8 @@
+.experience{max-width:1000px;margin:auto;padding:1.25rem clamp(1rem,4vw,2rem) 3rem}
+.experience nav,.lab-topics{display:flex;gap:.65rem;flex-wrap:wrap}.experience nav a{border-radius:7px;background:white;padding:.25rem .55rem}
+.experience h1{margin-bottom:.35rem}.experience p{max-width:72ch}
+.lab-card{background:#fff;border:1px solid #dfe5f1;border-radius:.85rem;margin-top:1rem;padding:clamp(1rem,4vw,2rem)}
+.lab-choices{display:grid;gap:.55rem;margin-block:1rem}.experience button{font:inherit}.lab-topics button,.lab-card button{padding:.55rem .8rem;border:1px solid #bcc8e6;color:#17264e;background:#f7faff;border-radius:.55rem;cursor:pointer;text-align:left}.lab-card button:disabled{cursor:default;color:#526078}.lab-card #lab-next{background:#2848bf;color:white}
+.arena{height:clamp(280px,55vh,550px);position:relative;background:linear-gradient(155deg,#284763,#121f30);color:#fff;border-radius:1rem;overflow:hidden;isolation:isolate}
+.arena>canvas{display:block;width:100%;height:100%;touch-action:none}.arena>p{position:absolute;inset:1rem;margin:0}.arena.cv3-full{position:fixed;height:100%;inset:0;z-index:50;border-radius:0}.arena .cv-fps-entry{top:50%;left:50%;transform:translate(-50%,-50%)}
+.arena .cv-fps-menu{overflow:auto}.arena .cv-fps-modal{max-height:100%;overflow:auto}.arena .cv-fps-mobile button,.arena .cv-fps-touch-stick{touch-action:none}

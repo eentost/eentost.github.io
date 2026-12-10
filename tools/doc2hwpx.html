@@ -3,7 +3,7 @@
 <title>HWP·HWPX 웹 뷰어와 HWPX 변환 | 생활딜</title>
 <meta name="description" content="브라우저에서 문서를 HWPX로 변환하고 HWP와 HWPX 문서를 바로 열어 볼 수 있는 문서 변환 및 뷰어입니다.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"><meta name="robots" content="index,follow"><link rel="canonical" href="https://eentost.github.io/tools/doc2hwpx.html">
-<meta property="og:title" content="doc2hwpx 무료 HWPX 변환 체험"><meta property="og:type" content="website"><meta property="og:url" content="https://eentost.github.io/tools/doc2hwpx.html">
+<meta property="og:title" content="HWP·HWPX 파일 열기와 HWPX 변환 | 생활딜"><meta property="og:type" content="website"><meta property="og:url" content="https://eentost.github.io/tools/doc2hwpx.html">
 <style>
 :root{font-family:Pretendard,"Noto Sans KR",Inter,"Malgun Gothic",system-ui,sans-serif;background:#f4f7fb;color:#1d304c;--line:#dfe7f0;--mute:#667993;--blue:#1f5bd3}
 *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
@@ -36,10 +36,10 @@ body,.paper{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR"
 .native-viewer-status{padding:10px 18px;font-size:11px;color:var(--mute);border-top:1px solid var(--line);min-height:38px}
 @media(max-width:640px){.native-viewer-stage{padding:12px;min-height:320px}.native-viewer-head{padding:15px}}
 </style><!-- SEO: page metadata, social cards, structured data -->
-<meta property="og:description" content="브라우저에서 DOCX, Markdown, HTML, TXT, CSV를 HWPX로 변환하고 원본과 결과를 비교합니다. DOC와 PDF 포함 5개 문서 형식 변환 샘플 제공.">
+<meta property="og:description" content="HWP·HWPX 문서를 브라우저에서 열고, HWP·DOCX 등의 지원 파일을 HWPX로 변환합니다.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="무료 HWPX 문서 변환 체험 | doc2hwpx | eentost">
-<meta name="twitter:description" content="브라우저에서 DOCX, Markdown, HTML, TXT, CSV를 HWPX로 변환하고 원본과 결과를 비교합니다. DOC와 PDF 포함 5개 문서 형식 변환 샘플 제공.">
+<meta name="twitter:title" content="HWP·HWPX 파일 열기와 HWPX 변환 | 생활딜">
+<meta name="twitter:description" content="HWP·HWPX 문서를 브라우저에서 열고, HWP·DOCX 등의 지원 파일을 HWPX로 변환합니다.">
 
 <style>
 .native-viewer-sources{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid #dce4ef}
@@ -85,7 +85,10 @@ body,.paper{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR"
     <span class="spacer"></span>
     <button id="nativeViewerZoomOut" disabled>−</button><span id="nativeViewerZoom" style="font-size:12px;color:#526782">100%</span><button id="nativeViewerZoomIn" disabled>+</button>
     <button id="nativeViewerFit" disabled>너비 맞춤</button>
+    <button id="nativeViewerSave" disabled>열린 문서 다운로드</button>
+    <button id="nativeViewerSavePage" disabled>현재 페이지 저장 (PNG)</button>
   </div>
+  <p class="native-viewer-status">열린 HWP·HWPX 파일을 그대로 내려받거나 현재 페이지 전체를 PNG로 저장할 수 있습니다.</p>
   <div class="native-viewer-stage" id="nativeViewerStage"><div class="placeholder">HWP 또는 HWPX 파일을 열면 이곳에 실제 페이지가 표시됩니다.</div></div>
   <div class="native-viewer-status" id="nativeViewerStatus" role="status">대기 중 · 파일은 브라우저 내부에서 처리됩니다.</div>
 </section>
