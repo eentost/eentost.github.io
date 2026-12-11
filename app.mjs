@@ -1,3 +1,4 @@
+import {loadSeoul} from './seoul-feed.mjs';
 import {kstDay,daysBetween,state,selectDeals,refund} from './core.mjs';
 const $=s=>document.getElementById(s);
 const ids=['query','region','channel','period','free','easy','sort','benefitKind'];
@@ -71,6 +72,7 @@ async function load(){
   try{const r=await fetch('./deals.json',{cache:'no-store'});if(!r.ok)throw Error();const latest=await r.json();if(!Array.isArray(latest.deals))throw Error();
     const changed=!data||data.updated_at!==latest.updated_at;data=latest;
     $('fresh').textContent=checkText(data.source);if(changed)render();
+    const merged=await loadSeoul(latest);if(merged!==latest&&data===latest){data=merged;$('fresh').textContent=checkText(data.source);render();}
   }catch{$('fresh').textContent='데이터 갱신 실패'+(data?' · 마지막 목록 표시':' · 새로고침 후 다시 확인해 주세요');}
 }
 const regionParam=params.get('region');
