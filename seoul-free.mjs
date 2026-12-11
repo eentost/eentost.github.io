@@ -1,3 +1,4 @@
+import {loadSeoul} from './seoul-feed.mjs';
 import {kstDay} from './core.mjs';
 const $=s=>document.getElementById(s);
 const range=$('seoulRange');
@@ -23,5 +24,5 @@ function render(){
  }
 }
 range.addEventListener('change',render);
-try{const r=await fetch('./deals.json');if(!r.ok)throw Error();data=await r.json();if(!Array.isArray(data.deals)||!data.sources)throw Error();render();}
+try{const r=await fetch('./deals.json');if(!r.ok)throw Error();data=await r.json();if(!Array.isArray(data.deals)||!data.sources)throw Error();render();const merged=await loadSeoul(data);if(merged!==data){data=merged;render();}}
 catch{$('seoulState').textContent='공개 행사 목록을 읽지 못했습니다. 위 주말판 또는 공식 출처를 확인하세요.';}
