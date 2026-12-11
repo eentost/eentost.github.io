@@ -1,0 +1,68 @@
+name: Refresh LivingDeal Seoul events
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/seoul-refresh.yml'
+permissions:
+  contents: write
+concurrency:
+  group: livingdeal-seoul-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch and validate the public sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          current="$RUNNER_TEMP/seoul-current.json"
+          candidate="$RUNNER_TEMP/seoul-candidate.json"
+          python3 - "$current" <<'PY'
+          import json, sys
+          from pathlib import Path
+          base = json.loads(Path("deals.json").read_text(encoding="utf-8"))
+          path = Path("seoul-auto.json")
+          if path.exists():
+              data = json.loads(path.read_text(encoding="utf-8"))
+              if data["source"]["fetched_at"] >= base["sources"]["seoul_api"]["fetched_at"]:
+                  assert all(row["origin"] == "seoul_api" for row in data["deals"])
+                  base["deals"] = [d for d in base["deals"] if d.get("origin") != "seoul_api"] + data["deals"]
+                  base["source"] = data["source"]
+                  base["sources"]["seoul_api"] = data["source"]
+          Path(sys.argv[1]).write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
+          PY
+          if python3 maintenance/seoul_refresh.py --input "$current" --output "$candidate"; then
+            test -f "$candidate" || exit 0
+          else
+            rc=$?
+            if [ "$rc" -eq 2 ]; then
+              echo "Source unavailable or invalid; keeping the last successful feed."
+              exit 0
+            fi
+            exit "$rc"
+          fi
+          python3 - "$current" "$candidate" <<'PY'
+          import json, sys
+          from pathlib import Path
+          old, new = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
+          def editorial(obj):
+              return [row for row in obj["deals"] if row.get("origin") != "seoul_api"]
+          assert editorial(old) == editorial(new)
+          source = new["sources"]["seoul_api"]
+          rows = [row for row in new["deals"] if row.get("origin") == "seoul_api"]
+          assert source == new["source"] and source["status"] == "ok" and source["scope"] == "sample"
+          assert len(rows) == source["count"] == len({row["id"] for row in rows})
+          Path("seoul-auto.json").write_text(json.dumps({"source": source, "deals": rows}, ensure_ascii=False, separators=(",", ":"))+"\n", encoding="utf-8")
+          PY
+          git add -- seoul-auto.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh Seoul City public culture feed'
+          git push origin HEAD:refs/heads/master
